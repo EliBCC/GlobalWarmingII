@@ -1,3 +1,5 @@
+# Simplified Python script version of the assignment
+# Required for autograder
 import numpy as np
 import math
 
@@ -46,7 +48,7 @@ def reset():
     co2_without_us[:index_co2_hits_400 + 1] = co2_business_as_usual[:index_co2_hits_400 + 1]
 
     # Calculate the rest of the values using a decaying exponential function
-    co2_without_us[index_co2_hits_400:] = 340 + (co2_without_us[index_co2_hits_400] - 340) * np.power((1 - dT/100), years[index_co2_hits_400:] - years[index_co2_hits_400])
+    co2_without_us[index_co2_hits_400:] = 340 + (co2_without_us[index_co2_hits_400] - 340) * np.power((1 - dT/100), (years[index_co2_hits_400:] - years[index_co2_hits_400])/dT)
 
     # Set the year temperature reaches 400, for the rf masking cutoff 
     year_temp_reaches_400 = years[index_co2_hits_400]
