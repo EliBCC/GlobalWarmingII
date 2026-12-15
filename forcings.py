@@ -61,7 +61,7 @@ def radiativeForcingCO2(forcing_2xCO2, co2, preindustrial_CO2):
 
 """
 We are asked to fit the function 
-`RF masking scaled = B * (pCO2 (year 2015) – pCO2 (year 2014))/( 1 year)`
+`RF masking scaled = B * (pCO2 (year 2015) - pCO2 (year 2014))/( 1 year)`
 to find that RF masking (2015) = -0.75 W/m^2
 """
 def rfMaskingConst(co2_2015, co2_2014, rfScaled_2015):
@@ -108,4 +108,6 @@ if __name__ == "__main__":
 
     nYear = int(input(""))
     iYear = np.where(years >= nYear)[0][0]
-    print(f"{co2_business_as_usual[iYear]:.2f} {rf_co2_bas[iYear]:.2f} {temperature_eq_business_as_usual[iYear]:.2f} {temperature_trans_business_as_usual[iYear]:.2f}")
+    print("{:.2f} {:.2f} {:.2f} {:.2f}".format(
+    co2_business_as_usual[iYear], rf_co2_bas[iYear],
+    temperature_eq_business_as_usual[iYear], temperature_trans_business_as_usual[iYear]))
