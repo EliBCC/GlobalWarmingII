@@ -1,10 +1,10 @@
-# This is a simple script for AI grader purposes
+# Simplified Python script version of the assignment
+# Required for autograder
 import numpy as np
-import matplotlib.pyplot as plt
 import math
 
 # Setup constants
-dT = 1                              # Years
+dT = 0.001                              # Years
 date_range = [1900, 2100]           # Must include the years 2014 and 2015
 preindustrial_CO2 = 280             # ppm
 initial_CO2 = 290                   # ppm
@@ -51,7 +51,7 @@ def reset():
     co2_without_us[:index_co2_hits_400 + 1] = co2_business_as_usual[:index_co2_hits_400 + 1]
 
     # Calculate the rest of the values using a decaying exponential function
-    co2_without_us[index_co2_hits_400:] = 340 + (co2_without_us[index_co2_hits_400] - 340) * np.power((1 - dT/100), years[index_co2_hits_400:] - years[index_co2_hits_400])
+    co2_without_us[index_co2_hits_400:] = 340 + (co2_without_us[index_co2_hits_400] - 340) * np.power((1 - dT/100), (years[index_co2_hits_400:] - years[index_co2_hits_400])/dT)
 
     # Set the year temperature reaches 400, for the rf masking cutoff 
     year_temp_reaches_400 = years[index_co2_hits_400]
@@ -67,7 +67,7 @@ def radiativeForcingCO2(forcing_2xCO2, co2, preindustrial_CO2):
 
 """
 We are asked to fit the function 
-`RF masking scaled = B * (pCO2 (year 2015) – pCO2 (year 2014))/( 1 year)`
+`RF masking scaled = B * (pCO2 (year 2015) - pCO2 (year 2014))/( 1 year)`
 to find that RF masking (2015) = -0.75 W/m^2
 """
 def rfMaskingConst(co2_2015, co2_2014, rfScaled_2015):
@@ -75,8 +75,8 @@ def rfMaskingConst(co2_2015, co2_2014, rfScaled_2015):
 
 # Calculate masking due to sulfates. Assuming that sulfates are proportional to CO2 released up until 2015, and they don't hang around in the atmosphere
 def rfMasking(rf_masking_const, co2_start, co2_end, dT, rfScaled_2015):
-    unmasked = rf_masking_const * (co2_end - co2_start) / dT
     # We are holding the max masking to the value in 2015
+    unmasked = rf_masking_const * (co2_end - co2_start) / dT
     return max(unmasked, rfScaled_2015)
 
 # Calculate the temperatures for each year
@@ -109,39 +109,22 @@ def calculateTemps(co2, t_eq, t_trans, rf_co2, rf_masking_const, rf_cutoff_year 
             continue
         # Calculate how much temperature change is actually achieved over this time period
         t_trans[i] = t_trans[i - 1] + (t_eq[i] - t_trans[i - 1]) / t_response_time * dT
-reset()
 
-# Instructions are to use the same masking const for both
-index_2015 = np.where(years >= 2015)[0][0]
-index_2014 = np.where(years >= 2014)[0][0]
-rf_masking_const = rfMaskingConst(co2_business_as_usual[index_2015], co2_business_as_usual[index_2014], rfScaled_2015)
+if __name__ == "__main__":
+    
+    reset()
 
-# Run simulations to calculate temperatures
-calculateTemps(co2_business_as_usual, temperature_eq_business_as_usual, temperature_trans_business_as_usual, rf_masking_const)
-calculateTemps(co2_without_us, temperature_eq_without_us, temperature_trans_without_us, rf_masking_const, year_temp_reaches_400)
+    # Instructions are to use the same masking const for both
+    index_2015 = np.where(years >= 2015)[0][0]
+    index_2014 = np.where(years >= 2014)[0][0]
+    rf_masking_const = rfMaskingConst(co2_business_as_usual[index_2015], co2_business_as_usual[index_2014], rfScaled_2015)
 
-# Plot equilibrium figures
-plt.figure(figsize=(8,5))
-plt.plot(years, temperature_eq_business_as_usual, label="Business as Usual")
-plt.plot(years, temperature_eq_without_us, label="World Without Us")
+    # Run simulations to calculate temperatures
+    calculateTemps(co2_business_as_usual, temperature_eq_business_as_usual, temperature_trans_business_as_usual, rf_co2_bas, rf_masking_const)
+    calculateTemps(co2_without_us, temperature_eq_without_us, temperature_trans_without_us, rf_co2_bas, rf_masking_const, year_temp_reaches_400)
 
-plt.title("Temperature Change (equilibrium)")
-plt.xlabel("Time (year)")
-plt.ylabel("Temperature change (C)")
-plt.grid(True, linestyle='--', alpha=0.6)
-plt.legend()
-
-plt.plot()
-
-# Plot transient figures
-plt.figure(figsize=(8,5))
-plt.plot(years, temperature_trans_business_as_usual, label="Business as Usual")
-plt.plot(years, temperature_trans_without_us, label="World Without Us")
-
-plt.title("Temperature Change (transient)")
-plt.xlabel("Time (year)")
-plt.ylabel("Temperature change (C)")
-plt.grid(True, linestyle='--', alpha=0.6)
-plt.legend()
-
-plt.plot()
+    nYear = int(input(""))
+    iYear = np.where(years >= nYear)[0][0]
+    print("{:.2f} {:.2f} {:.2f} {:.2f}".format(
+    co2_business_as_usual[iYear], rf_co2_bas[iYear],
+    temperature_eq_business_as_usual[iYear], temperature_trans_business_as_usual[iYear]))
